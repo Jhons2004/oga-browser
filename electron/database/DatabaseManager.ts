@@ -8,6 +8,7 @@ interface StorageData {
   history: any[];
   bookmarks: any[];
   sessions: any[];
+  settings?: Record<string, any>;
 }
 
 let storage: StorageData = {
@@ -95,6 +96,27 @@ export class DatabaseManager {
 
   close() {
     console.log('Database connection closed');
+  }
+
+  getSnapshot() {
+    return {
+      users: storage.users,
+      history: storage.history,
+      bookmarks: storage.bookmarks,
+      sessions: storage.sessions,
+      settings: (storage as any).settings || {},
+    };
+  }
+
+  loadSnapshot(snapshot: StorageData) {
+    storage = {
+      users: snapshot.users || [],
+      history: snapshot.history || [],
+      bookmarks: snapshot.bookmarks || [],
+      sessions: snapshot.sessions || [],
+      settings: snapshot.settings || {},
+    };
+    return true;
   }
 }
 

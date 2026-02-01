@@ -6,6 +6,7 @@ interface Tab {
   title: string;
   url: string;
   favicon?: string;
+  workspaceId: string;
 }
 
 interface WebContentProps {
@@ -70,6 +71,7 @@ const WebContent: React.FC<WebContentProps> = ({ tab, isActive, onTitleChange, o
       
       console.log('Final URL:', finalUrl);
       webview.src = finalUrl;
+      webview.partition = `persist:${tab.workspaceId}`;
       webview.style.position = 'absolute';
       webview.style.top = '0';
       webview.style.left = '0';
@@ -120,7 +122,7 @@ const WebContent: React.FC<WebContentProps> = ({ tab, isActive, onTitleChange, o
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tab.url]);
+  }, [tab.url, tab.workspaceId]);
 
   if (tab.url === 'about:blank' || !tab.url) {
     return (

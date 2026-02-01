@@ -6,6 +6,15 @@ interface SettingsPanelProps {
   onClose: () => void;
   darkMode: boolean;
   onThemeChange: (isDark: boolean) => void;
+  adBlockEnabled: boolean;
+  onAdBlockChange: (enabled: boolean) => void;
+  extensions: string[];
+  onLoadExtension: () => void;
+  onRemoveExtension: (extensionPath: string) => void;
+  verticalTabs: boolean;
+  onVerticalTabsChange: (enabled: boolean) => void;
+  onSyncExport: () => void;
+  onSyncImport: () => void;
 }
 
 const SettingsPanel: React.FC<SettingsPanelProps> = ({
@@ -13,6 +22,15 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
   onClose,
   darkMode,
   onThemeChange,
+  adBlockEnabled,
+  onAdBlockChange,
+  extensions,
+  onLoadExtension,
+  onRemoveExtension,
+  verticalTabs,
+  onVerticalTabsChange,
+  onSyncExport,
+  onSyncImport,
 }) => {
   const [clearingData, setClearingData] = useState(false);
 
@@ -20,14 +38,13 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
     if (window.confirm('¿Limpiar caché del navegador?')) {
       setClearingData(true);
       try {
-        // Aquí implementaremos limpieza de caché
-        setTimeout(() => {
-          setClearingData(false);
-          alert('Caché limpiado');
-        }, 1000);
+        await window.electron.invoke('cache:clear');
+        setClearingData(false);
+        alert('Caché limpiado');
       } catch (error) {
         console.error('Error clearing cache:', error);
         setClearingData(false);
+        alert('No se pudo limpiar la caché');
       }
     }
   };
@@ -83,9 +100,47 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
 
           <hr className="dark:border-oga-gray-700" />
 
+          {/* Sincronización E2EE */}
+          <div className="space-y-2">
+            <h3 className="font-semibold text-oga-gray-700 dark:text-white">Sincronización E2EE</h3>
+            <p className="text-xs text-oga-gray-500 dark:text-oga-gray-400">
+              Exporta o importa un backup cifrado para sincronizar entre equipos.
+            </p>
+            <div className="flex gap-2">
+              <button
+                onClick={onSyncExport}
+                className="flex-1 py-2 px-3 bg-oga-blue text-white rounded hover:bg-oga-blue-light transition"
+              >
+                Exportar cifrado
+              </button>
+              <button
+                onClick={onSyncImport}
+                className="flex-1 py-2 px-3 bg-oga-gray-200 dark:bg-oga-gray-700 dark:text-white rounded hover:bg-oga-gray-300 dark:hover:bg-oga-gray-600 transition"
+              >
+                Importar cifrado
+              </button>
+            </div>
+          </div>
+
+          <hr className="dark:border-oga-gray-700" />
+
           {/* Privacidad */}
           <div className="space-y-2">
             <h3 className="font-semibold text-oga-gray-700 dark:text-white">Privacidad</h3>
+
+            <div className="flex items-center justify-between">
+              <span className="text-sm text-oga-gray-600 dark:text-oga-gray-300">Bloqueo de ads/trackers</span>
+              <button
+                onClick={() => onAdBlockChange(!adBlockEnabled)}
+                className={`px-3 py-1 rounded transition ${
+                  adBlockEnabled
+                    ? 'bg-oga-green text-white'
+                    : 'bg-oga-gray-200 dark:bg-oga-gray-700 dark:text-white'
+                }`}
+              >
+                {adBlockEnabled ? 'Activado' : 'Desactivado'}
+              </button>
+            </div>
             
             <button
               onClick={handleClearCache}
@@ -99,6 +154,61 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
             <p className="text-xs text-oga-gray-500 dark:text-oga-gray-400">
               Elimina archivos temporales y caché del navegador
             </p>
+          </div>
+
+          <hr className="dark:border-oga-gray-700" />
+
+          {/* Apariencia */}
+          <div className="space-y-2">
+            <h3 className="font-semibold text-oga-gray-700 dark:text-white">Apariencia</h3>
+            <div className="flex items-center justify-between">
+              <span className="text-sm text-oga-gray-600 dark:text-oga-gray-300">Pestañas verticales</span>
+              <button
+                onClick={() => onVerticalTabsChange(!verticalTabs)}
+                className={`px-3 py-1 rounded transition ${
+                  verticalTabs
+                    ? 'bg-oga-blue text-white'
+                    : 'bg-oga-gray-200 dark:bg-oga-gray-700 dark:text-white'
+                }`}
+              >
+                {verticalTabs ? 'Activadas' : 'Desactivadas'}
+              </button>
+            </div>
+          </div>
+
+          <hr className="dark:border-oga-gray-700" />
+
+          {/* Extensiones */}
+          <div className="space-y-2">
+            <h3 className="font-semibold text-oga-gray-700 dark:text-white">Extensiones</h3>
+            <button
+              onClick={onLoadExtension}
+              className="w-full flex items-center justify-center gap-2 py-2 px-3 bg-oga-blue text-white rounded hover:bg-oga-blue-light transition"
+            >
+              Cargar extensión (MV3)
+            </button>
+            {extensions.length === 0 ? (
+              <p className="text-xs text-oga-gray-500 dark:text-oga-gray-400">
+                No hay extensiones cargadas.
+              </p>
+            ) : (
+              <ul className="space-y-2">
+                {extensions.map((extensionPath) => (
+                  <li
+                    key={extensionPath}
+                    className="flex items-center justify-between text-xs text-oga-gray-600 dark:text-oga-gray-300 bg-oga-gray-100 dark:bg-oga-gray-700 rounded px-3 py-2"
+                  >
+                    <span className="truncate">{extensionPath}</span>
+                    <button
+                      onClick={() => onRemoveExtension(extensionPath)}
+                      className="text-red-600 hover:text-red-700"
+                    >
+                      Quitar
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
 
           <hr className="dark:border-oga-gray-700" />
