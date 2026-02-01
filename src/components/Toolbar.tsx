@@ -1,5 +1,10 @@
 import React from 'react';
-import { ArrowLeft, ArrowRight, RotateCw, Home, Settings, Moon, Sun, History, Bookmark } from 'lucide-react';
+import { ArrowLeft, ArrowRight, RotateCw, Home, Settings, Moon, Sun, History, Bookmark, Download } from 'lucide-react';
+
+interface Workspace {
+  id: string;
+  name: string;
+}
 
 interface ToolbarProps {
   currentUrl: string;
@@ -14,7 +19,12 @@ interface ToolbarProps {
   onToggleDarkMode: () => void;
   onHistoryClick?: () => void;
   onBookmarkClick?: () => void;
+  onDownloadsClick?: () => void;
   onSettingsClick?: () => void;
+  workspaces: Workspace[];
+  activeWorkspaceId: string;
+  onWorkspaceChange: (id: string) => void;
+  onWorkspaceAdd: () => void;
 }
 
 const Toolbar: React.FC<ToolbarProps> = ({
@@ -30,7 +40,12 @@ const Toolbar: React.FC<ToolbarProps> = ({
   onToggleDarkMode,
   onHistoryClick,
   onBookmarkClick,
+  onDownloadsClick,
   onSettingsClick,
+  workspaces,
+  activeWorkspaceId,
+  onWorkspaceChange,
+  onWorkspaceAdd,
 }) => {
   const [inputValue, setInputValue] = React.useState(currentUrl);
 
@@ -105,6 +120,28 @@ const Toolbar: React.FC<ToolbarProps> = ({
         className="flex-1 px-4 py-2 rounded-full bg-oga-white text-oga-gray-800 dark:bg-oga-gray-700 dark:text-white border border-oga-gray-200 dark:border-oga-gray-600 focus:outline-none focus:border-oga-green dark:focus:border-oga-green-light transition placeholder:text-oga-gray-400"
       />
 
+      <div className="flex items-center gap-2">
+        <select
+          value={activeWorkspaceId}
+          onChange={(e) => onWorkspaceChange(e.target.value)}
+          className="px-3 py-2 rounded-full bg-oga-white text-oga-gray-800 dark:bg-oga-gray-700 dark:text-white border border-oga-gray-200 dark:border-oga-gray-600 focus:outline-none focus:border-oga-green dark:focus:border-oga-green-light transition text-sm"
+          title="Seleccionar workspace"
+        >
+          {workspaces.map((workspace) => (
+            <option key={workspace.id} value={workspace.id}>
+              {workspace.name}
+            </option>
+          ))}
+        </select>
+        <button
+          onClick={onWorkspaceAdd}
+          className="px-3 py-2 rounded-full bg-oga-green text-white text-sm hover:bg-oga-green-light transition"
+          title="Nuevo workspace"
+        >
+          + Workspace
+        </button>
+      </div>
+
       {/* Botones de herramientas */}
       <button 
         onClick={onHome}
@@ -128,6 +165,14 @@ const Toolbar: React.FC<ToolbarProps> = ({
         title="Historial"
       >
         <History size={18} />
+      </button>
+
+      <button
+        onClick={onDownloadsClick}
+        className="p-2 hover:bg-oga-blue-light dark:hover:bg-oga-gray-700 rounded transition"
+        title="Descargas"
+      >
+        <Download size={18} />
       </button>
       
       <button

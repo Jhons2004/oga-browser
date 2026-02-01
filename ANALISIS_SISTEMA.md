@@ -2,6 +2,54 @@
 
 ## 1. ESPECIFICACIÓN FUNCIONAL
 
+### 1.1 Parámetros de un navegador funcional (fusión Brave + Opera)
+
+> Objetivo: definir parámetros verificables para un navegador **inteligente, optimizado y limpio**, con foco en privacidad (Brave), productividad y UX (Opera), y capacidad de validación técnica del sistema.
+
+#### Parámetros funcionales y de validación
+
+| ID | Parámetro | Descripción | Criterio de validación |
+|----|-----------|-------------|------------------------|
+| P-001 | Motor de renderizado | Basado en Chromium (Blink + V8) sin telemetría innecesaria. | Identificar build flags y validar ausencia de endpoints de telemetría en tráfico de red. |
+| P-002 | Compatibilidad web total | Soporte HTML5, CSS3, JS ES2022+, WebGL, WebGPU*, WebRTC, WASM, PWA, Service Workers, WebSockets, HTTP/2-3. | Pasar suites Web Platform Tests clave y pruebas internas de compatibilidad. |
+| P-003 | Bloqueo nativo de ads/trackers | Filtrado a nivel de red con listas actualizables (EasyList, EasyPrivacy). | Métrica de carga: reducción >30% de requests en sitios con ads. |
+| P-004 | Antifingerprinting | Randomización/mitigación de fingerprinting (Canvas, Audio, Fonts). | Herramientas de fingerprinting reportan reducción de entropía. |
+| P-005 | Gestión de memoria | Suspensión de pestañas inactivas + liberación agresiva de recursos. | RAM base < 500 MB y ahorro >25% tras suspensión. |
+| P-006 | Limpieza de caché en 1 clic | Botón único que elimina **caché HTTP, storage, cookies, IndexedDB, SW y archivos temporales**. | Verificar borrado completo en rutas de caché y storage por perfil. |
+| P-007 | Extensiones (Manifest V3) | Soporte MV3 + permisos granulares por sitio. | Instalar extensión, permitir solo en dominio específico y validar bloqueo en otros dominios. |
+| P-008 | Workspaces / Perfiles aislados | Contenedores por contexto (Trabajo/Universidad/etc.). | Sesiones separadas: dos cuentas del mismo servicio sin colisión. |
+| P-009 | Navegación vertical + árbol | Pestañas verticales con grupos jerárquicos. | Abrir 20+ pestañas con agrupación y reordenamiento estable. |
+| P-010 | UI minimalista | Barra inteligente, ocultar `https://` y `www` manteniendo indicador de seguridad. | Visualización limpia y TLS visible en estado seguro. |
+| P-011 | DevTools avanzadas | DevTools desacoplables con simulación móvil y edición en vivo. | Dock/undock + device emulation funcional. |
+| P-012 | Descargas seguras | Gestor con verificación de integridad y permisos. | Alertas ante archivos sospechosos, historial de descargas. |
+| P-013 | Sincronización E2EE | Historial, marcadores, sesiones cifrados extremo a extremo. | Servidor no puede descifrar datos sin llave local. |
+| P-014 | Integración UX Opera | Sidebar de herramientas (mensajería, notas, VPN*) y atajos de productividad. | Sidebar configurable y atajos operativos. |
+| P-015 | Gestión de privacidad | Controles de cookies, permisos por sitio, anti-tracking. | Panel de permisos por sitio + métricas de bloqueo. |
+| P-016 | Seguridad de procesos | Sandbox por pestaña y aislamiento de renderer. | Fallo en una pestaña no derriba el navegador. |
+| P-017 | Actualizaciones seguras | Auto-update con firma de paquetes. | Verificación de firma antes de instalar. |
+
+> *WebGPU/VPN dependen del soporte del runtime Electron/Chromium y políticas de seguridad del entorno.
+
+#### Parámetros no funcionales mínimos
+
+| ID | Parámetro | Métrica objetivo |
+|----|-----------|-----------------|
+| NPF-001 | Tiempo de arranque | < 3 segundos |
+| NPF-002 | Consumo RAM base | < 500 MB |
+| NPF-003 | Uso CPU en idle | < 5% |
+| NPF-004 | Estabilidad | 99.5% uptime |
+| NPF-005 | Seguridad TLS | TLS 1.2+ |
+| NPF-006 | Compatibilidad SO | Win/Mac/Linux |
+
+#### Alcance mínimo para validar el sistema
+
+1. Navegación funcional HTTP/HTTPS con renderizado estable.
+2. Bloqueo nativo activado y medible.
+3. Botón de **limpieza total de caché** operando sobre todas las capas de almacenamiento.
+4. Soporte de extensiones MV3 con permisos por dominio.
+5. Workspaces con sesiones aisladas y persistentes.
+6. Pestañas verticales con agrupación jerárquica.
+
 ### Requerimientos Funcionales (RF)
 
 | ID | Descripción | Prioridad |
