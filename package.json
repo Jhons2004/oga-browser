@@ -1,0 +1,90 @@
+{
+  "name": "oga-browser",
+  "version": "0.1.0",
+  "description": "Navegador propio de OGA - Oficina Guatemalteca de Acreditación",
+  "main": "./electron/main.js",
+  "author": "OGA",
+  "homepage": "./",
+  "type": "commonjs",
+  "scripts": {
+    "react-start": "react-scripts start",
+    "react-build": "react-scripts build",
+    "react-test": "react-scripts test",
+    "electron-dev": "wait-on http://localhost:3000 && cross-env NODE_ENV=development electron .",
+    "start": "concurrently --kill-others \"npm run react-start\" \"npm run electron-dev\"",
+    "dev": "npm start",
+    "build": "npm run react-build && electron-builder",
+    "test": "react-scripts test",
+    "eject": "react-scripts eject"
+  },
+  "dependencies": {
+    "lucide-react": "^0.263.1",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/react": "^18.2.0",
+    "@types/react-dom": "^18.2.0",
+    "autoprefixer": "^10.4.14",
+    "concurrently": "^8.2.0",
+    "cross-env": "^7.0.3",
+    "electron": "^27.0.0",
+    "electron-builder": "^24.6.4",
+    "electron-is-dev": "^3.0.1",
+    "electron-packager": "^17.1.2",
+    "postcss": "^8.4.24",
+    "react-scripts": "5.0.1",
+    "tailwindcss": "^3.3.0",
+    "typescript": "^4.9.5",
+    "wait-on": "^7.0.0"
+  },
+  "eslintConfig": {
+    "extends": "react-app"
+  },
+  "browserslist": {
+    "production": [
+      ">0.2%",
+      "not dead",
+      "not op_mini all"
+    ],
+    "development": [
+      "last 1 chrome version",
+      "last 1 firefox version",
+      "last 1 safari version"
+    ]
+  },
+  "build": {
+    "appId": "com.oga.browser",
+    "productName": "OGA Browser",
+    "extraMetadata": {
+      "main": "./electron/main.js"
+    },
+    "asarUnpack": [
+      "**/*"
+    ],
+    "asar": false,
+    "files": [
+      "build/**/*",
+      "electron/**/*",
+      "!electron/**/*.ts",
+      "node_modules/**/*"
+    ],
+    "directories": {
+      "buildResources": "public",
+      "output": "dist"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "verifyUpdateCodeSignature": false,
+      "sign": null
+    }
+  }
+}
